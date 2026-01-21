@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>All in One Fyers - Web Sheet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f5f5f5;
+      }
+      .card {
+        border-radius: 12px;
+      }
+      .table-responsive {
+        max-height: 65vh;
+        overflow: auto;
+        font-size: 0.8rem;
+      }
+      th, td {
+        white-space: nowrap;
+      }
+      .sticky-header thead th {
+        position: sticky;
+        top: 0;
+        background: #0d6efd;
+        color: white;
+        z-index: 10;
+      }
+      .pl-positive { color: green; font-weight: 600; }
+  .pl-negative { color: red; font-weight: 600; }
+  .sl-trigger { background: #ffcccc; font-weight: bold; color: #b30000; }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid py-4">
+      <h2 class="mb-4 text-center fw-bold">All in One Fyers - Web Trading Journal</h2>
+
+      <!-- FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="container mb-3">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- FILE UPLOAD -->
+      <div class="card mb-4">
+        <div class="card-header fw-bold bg-success text-white">Upload Excel (All in One Fyers)</div>
+        <div class="card-body">
+          <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+            <div class="row align-items-end">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Select Excel File (.xlsx)</label>
+                <input type="file" name="file" class="form-control" accept=".xlsx" required />
+              </div>
+              <div class="col-md-3 mb-3">
+                <button type="submit" class="btn btn-success w-100">
+                  Import from Excel
+                </button>
+              </div>
+            </div>
+            <small class="text-muted">
+              Excel sheet must contain <b>All in One Fyers</b> sheet name.
+            </small>
+          </form>
+        </div>
+      </div>
+
+      <!-- ADD TRADE FORM -->
+      <div class="card mb-4">
+        <div class="card-header fw-bold bg-primary text-white">Add New Trade</div>
+        <div class="card-body">
+          <form method="post">
+            <div class="row">
+
+              <div class="col-md-3 mb-3"><label>Date</label><input type="date" class="form-control" name="date" /></div>
+              <div class="col-md-3 mb-3"><label>Trade By</label><input type="text" class="form-control" name="trade_by" /></div>
+              <div class="col-md-3 mb-3"><label>A/C Holder</label><input type="text" class="form-control" name="a_c_holder" /></div>
+              <div class="col-md-3 mb-3"><label>Demat</label><input type="text" class="form-control" name="demat" /></div>
+              <div class="col-md-3 mb-3"><label>Strategy</label><input type="text" class="form-control" name="strategy" /></div>
+              <div class="col-md-3 mb-3"><label>Instrument</label><input type="text" class="form-control" name="instrument" /></div>
+              <div class="col-md-3 mb-3"><label>Entry</label><input type="text" class="form-control" name="entry" /></div>
+              <div class="col-md-3 mb-3"><label>Script Name</label><input type="text" class="form-control" name="script_name" /></div>
+              <div class="col-md-3 mb-3"><label>Series</label><input type="text" class="form-control" name="series" /></div>
+              <div class="col-md-3 mb-3"><label>Strike Price</label><input type="number" step="0.01" class="form-control" name="strike_price" /></div>
+              <div class="col-md-3 mb-3"><label>CE/PE</label><input type="text" class="form-control" name="ce_pe" /></div>
+              <div class="col-md-3 mb-3"><label>Trade Status</label><input type="text" class="form-control" name="trade_status" /></div>
+              <div class="col-md-3 mb-3"><label>Qty</label><input type="number" class="form-control" name="qty" /></div>
+              <div class="col-md-3 mb-3"><label>Entry Price</label><input type="number" step="0.01" class="form-control" name="entry_price" /></div>
+              <div class="col-md-3 mb-3"><label>CMP</label><input type="number" step="0.01" class="form-control" name="cmp" /></div>
+              <div class="col-md-3 mb-3"><label>Exit Date</label><input type="date" class="form-control" name="exit_date" /></div>
+              <div class="col-md-3 mb-3"><label>Exit Price</label><input type="number" step="0.01" class="form-control" name="exit_price" /></div>
+              <div class="col-md-3 mb-3"><label>P/L Unrealised</label><input type="number" step="0.01" class="form-control" name="p_l_unrealised" /></div>
+              <div class="col-md-3 mb-3"><label>Gross P/L Realised</label><input type="number" step="0.01" class="form-control" name="gross_p_l_realised" /></div>
+              <div class="col-md-3 mb-3"><label>Brokerage</label><input type="number" step="0.01" class="form-control" name="brokerage" /></div>
+              <div class="col-md-3 mb-3"><label>Net P/L Realised</label><input type="number" step="0.01" class="form-control" name="net_p_l_realised" /></div>
+              <div class="col-md-3 mb-3"><label>Position Size</label><input type="number" step="0.01" class="form-control" name="position_size" /></div>
+              <div class="col-md-3 mb-3"><label>Initial SL</label><input type="number" step="0.01" class="form-control" name="intial_sl" /></div>
+              <div class="col-md-3 mb-3"><label>Trailing SL</label><input type="number" step="0.01" class="form-control" name="trailing_sl" /></div>
+              <div class="col-md-3 mb-3"><label>TL SL AWAY %</label><input type="number" step="0.01" class="form-control" name="tl_sl_away" /></div>
+              <div class="col-md-3 mb-3"><label>Stop Loss TYPE</label><input type="text" class="form-control" name="stop_loss_type" /></div>
+              <div class="col-md-3 mb-3"><label>OPEN RISK</label><input type="number" step="0.01" class="form-control" name="open_risk" /></div>
+              <div class="col-md-3 mb-3"><label>Initial Risk</label><input type="number" step="0.01" class="form-control" name="intial_risk" /></div>
+              <div class="col-md-3 mb-3"><label>Entry Chart</label><input type="text" class="form-control" name="entry_chart" /></div>
+              <div class="col-md-3 mb-3"><label>Exit Chart</label><input type="text" class="form-control" name="exit_chart" /></div>
+              <div class="col-md-3 mb-3"><label>Entry Remark</label><input type="text" class="form-control" name="entry_remark" /></div>
+              <div class="col-md-3 mb-3"><label>Exit Remarks</label><input type="text" class="form-control" name="exit_remarks" /></div>
+              <div class="col-md-3 mb-3"><label>Lesson</label><input type="text" class="form-control" name="lesson" /></div>
+              <div class="col-md-3 mb-3"><label>Obesrvation</label><input type="text" class="form-control" name="obesrvation" /></div>
+              <div class="col-md-3 mb-3"><label>Feedback</label><input type="text" class="form-control" name="feedback" /></div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-2">
+              Save Trade
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TRADES TABLE -->
+      <div class="card">
+        <div class="card-header fw-bold bg-dark text-white">All Trades</div>
+        <div class="card-body table-responsive sticky-header">
+          <table class="table table-bordered table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Trade By</th>
+                <th>A/C Holder</th>
+                <th>Demat</th>
+                <th>Strategy</th>
+                <th>Instrument</th>
+                <th>Entry</th>
+                <th>Script Name</th>
+                <th>Series</th>
+                <th>Strike Price</th>
+                <th>CE/PE</th>
+                <th>Trade Status</th>
+                <th>Qty</th>
+                <th>Entry Price</th>
+                <th>CMP</th>
+                <th>Exit Date</th>
+                <th>Exit Price</th>
+                <th>P/L Unrealised</th>
+                <th>Gross P/L Realised</th>
+                <th>Brokerage</th>
+                <th>Net P/L Realised</th>
+                <th>Position Size</th>
+                <th>Initial SL</th>
+                <th>Trailing SL</th>
+                <th>TL SL AWAY %</th>
+                <th>Stop Loss TYPE</th>
+                <th>OPEN RISK</th>
+                <th>Initial Risk</th>
+                <th>Entry Chart</th>
+                <th>Exit Chart</th>
+                <th>Entry Remark</th>
+                <th>Exit Remarks</th>
+                <th>Lesson</th>
+                <th>Obesrvation</th>
+                <th>Feedback</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in trades %}
+              <tr data-trade-id="{{ t.id }}">
+                <td>{{ loop.index }}</td>
+                <td>{{ t.date }}</td>
+                <td>{{ t.trade_by }}</td>
+                <td>{{ t.a_c_holder }}</td>
+                <td>{{ t.demat }}</td>
+                <td>{{ t.strategy }}</td>
+                <td>{{ t.instrument }}</td>
+                <td>{{ t.entry }}</td>
+                <td>{{ t.script_name }}</td>
+                <td>{{ t.series }}</td>
+                <td>{{ t.strike_price }}</td>
+                <td>{{ t.ce_pe }}</td>
+                <td>{{ t.trade_status }}</td>
+                <td>{{ t.qty }}</td>
+                <td>{{ t.entry_price }}</td>
+                <td class="cmp-cell">{{ t.cmp }}</td>
+                <td>{{ t.exit_date }}</td>
+                <td>{{ t.exit_price }}</td>
+                <td class="pl-cell">{{ t.p_l_unrealised }}</td>
+                <td>{{ t.gross_p_l_realised }}</td>
+                <td>{{ t.brokerage }}</td>
+                <td>{{ t.net_p_l_realised }}</td>
+                <td class="possize-cell">{{ t.position_size }}</td>
+                <td>{{ t.intial_sl }}</td>
+                <td>{{ t.trailing_sl }}</td>
+                <td class="tlaway-cell">{{ t.tl_sl_away }}</td>
+                <td class="sltype-cell">{{ t.stop_loss_type }}</td>
+                <td class="openrisk-cell">{{ t.open_risk }}</td>
+                <td class="initialrisk-cell">{{ t.intial_risk }}</td>
+                <td>{{ t.entry_chart }}</td>
+                <td>{{ t.exit_chart }}</td>
+                <td>{{ t.entry_remark }}</td>
+                <td>{{ t.exit_remarks }}</td>
+                <td>{{ t.lesson }}</td>
+                <td>{{ t.obesrvation }}</td>
+                <td>{{ t.feedback }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="36" class="text-center text-muted">
+                  No trades yet. Add manually or upload Excel above.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+async function refreshCMP() {
+    try {
+        const res = await fetch('/trades-json', { cache: 'no-store' });
+        if (!res.ok) return;
+
+        const data = await res.json();  // list of trades
+
+        data.forEach(t => {
+            const row = document.querySelector(`tr[data-trade-id='${t.id}']`);
+            if (!row) return;
+
+            // --- CMP ---
+            const cmpCell = row.querySelector('.cmp-cell');
+            if (cmpCell) cmpCell.textContent = t.cmp ?? "";
+
+            // --- UNREALISED P/L ---
+            const plCell = row.querySelector('.pl-cell');
+            if (plCell) {
+                if (t.p_l_unrealised === null) {
+                    plCell.textContent = "";
+                    plCell.className = "pl-cell";
+                } else {
+                    const pl = parseFloat(t.p_l_unrealised).toFixed(2);
+                    plCell.textContent = pl;
+
+                    if (pl > 0) {
+                        plCell.className = "pl-cell pl-positive";
+                    } else if (pl < 0) {
+                        plCell.className = "pl-cell pl-negative";
+                    } else {
+                        plCell.className = "pl-cell";
+                    }
+                }
+            }
+
+            // --- POSITION SIZE ---
+            const posCell = row.querySelector('.possize-cell');
+            if (posCell) {
+                posCell.textContent = t.position_size ? t.position_size.toFixed(2) : "";
+            }
+
+            // --- TL SL AWAY % ---
+            const tlAwayCell = row.querySelector('.tlaway-cell');
+            if (tlAwayCell) {
+                tlAwayCell.textContent = t.tl_sl_away ? (t.tl_sl_away * 100).toFixed(2) + "%" : "";
+            }
+
+            // --- STOP LOSS TYPE ---
+            const slTypeCell = row.querySelector('.sltype-cell');
+            if (slTypeCell) {
+                slTypeCell.textContent = t.stop_loss_type ?? "";
+
+                if (t.stop_loss_type === "LONG SL TRIGGER" || t.stop_loss_type === "SHORT SL TRIGGER") {
+                    slTypeCell.classList.add("sl-trigger");
+                } else {
+                    slTypeCell.classList.remove("sl-trigger");
+                }
+            }
+
+            // --- OPEN RISK ---
+            const openRiskCell = row.querySelector('.openrisk-cell');
+            if (openRiskCell) {
+                openRiskCell.textContent = t.open_risk ? t.open_risk.toFixed(2) : "";
+            }
+
+            // --- INITIAL RISK ---
+            const initialRiskCell = row.querySelector('.initialrisk-cell');
+            if (initialRiskCell) {
+                initialRiskCell.textContent = t.intial_risk ? t.intial_risk.toFixed(2) : "";
+            }
+
+        });
+
+    } catch (err) {
+        console.error("CMP refresh error", err);
+    }
+}
+
+// Auto-refresh every second
+setInterval(refreshCMP, 1000);
+window.addEventListener('load', refreshCMP);
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<form method="post">
+  <label>Script</label>
+  <input name="script_name" value="{{ trade.script_name or '' }}"/>
+  <label>CMP</label>
+  <input name="cmp" value="{{ trade.cmp or '' }}"/>
+  <!-- add other fields similarly; use names matched in edit route -->
+  <button type="submit">Save</button>
+</form>
+<form method="post" action="{{ url_for('delete_trade', trade_id=trade.id) }}" onsubmit="return confirm('Delete?')">
+  <button type="submit">Delete</button>
+</form>
